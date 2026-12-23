@@ -1,0 +1,78 @@
+name: yaci-operator-e2e
+
+services:
+  cluster:
+    build:
+      context: ./e2e
+      dockerfile: Dockerfile
+    image: yaci-operator-e2e-tools:local
+    environment:
+      CLUSTER_NAME: ${CLUSTER_NAME:-yaci-operator}
+      K3S_IMAGE: ${K3S_IMAGE:-rancher/k3s:v1.32.2-k3s1}
+      KUBECONFIG: /kubeconfig/config
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - kubeconfig:/kubeconfig
+      - .:/workspace/operator:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "test", "-f", "/kubeconfig/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5m
+
+  bootstrap:
+    image: yaci-operator-e2e-tools:local
+    entrypoint: ["kubectl"]
+    command: ["apply", "-f", "/workspace/operator/k8s/crd/cardanonodes.com.bloxbean-v1.yml"]
+    depends_on:
+      cluster:
+        condition: service_healthy
+    environment:
+      KUBECONFIG: /kubeconfig/config
+    volumes:
+      - kubeconfig:/kubeconfig:ro
+      - .:/workspace/operator:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+
+  operator:
+    build:
+      context: ../..
+      dockerfile: applications/operator/Dockerfile
+      args:
+        OPERATOR_DIR: applications/operator
+    image: yaci-operator-e2e:local
+    depends_on:
+      cluster:
+        condition: service_healthy
+      bootstrap:
+        condition: service_completed_successfully
+    environment:
+      KUBECONFIG: /kubeconfig/config
+    volumes:
+      - kubeconfig:/kubeconfig:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${OPERATOR_PORT:-18080}:8080"
+
+  kubectl:
+    image: yaci-operator-e2e-tools:local
+    entrypoint: ["kubectl"]
+    environment:
+      KUBECONFIG: /kubeconfig/config
+    volumes:
+      - kubeconfig:/kubeconfig:ro
+      - .:/workspace/operator:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    profiles:
+      - tools
+
+volumes:
+  kubeconfig:
