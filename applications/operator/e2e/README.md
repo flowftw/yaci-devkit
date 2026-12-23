@@ -42,6 +42,22 @@ docker compose run --rm kubectl get cardanonode cardano-node-devnet -o yaml
 
 The devnet example also enables Yaci Store and the Store UI, so those images must be pullable by the k3d node. To test only a Cardano node, use `k8s/examples/cardanonode.yaml` instead.
 
+## Host kubeconfig
+
+From `applications/operator`, export a host-friendly kubeconfig:
+
+```bash
+./e2e/kubeconfig.sh
+```
+
+The script prints the exact `export KUBECONFIG=...` and `kubectl ...` commands to use. It defaults to `127.0.0.1` on Linux. For Docker Desktop or WSL, set `K3D_API_HOST` to the address that reaches the published k3d API port:
+
+```bash
+K3D_API_HOST=host.docker.internal ./e2e/kubeconfig.sh
+```
+
+The exported file contains admin credentials; remove its directory when finished.
+
 ## Stop
 
 ```bash
@@ -49,10 +65,3 @@ docker compose down
 ```
 
 Stopping the `cluster` service deletes its k3d cluster and removes the generated kubeconfig and ready marker. The named volume remains until `docker compose down -v` is run.
-
-To copy the kubeconfig to the host for an installed `kubectl`, run this while the stack is up:
-
-```bash
-docker compose cp cluster:/kubeconfig/config "${TMPDIR:-/tmp}/yaci-operator-kubeconfig"
-KUBECONFIG="${TMPDIR:-/tmp}/yaci-operator-kubeconfig" kubectl get nodes
-```
