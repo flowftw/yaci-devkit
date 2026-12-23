@@ -4,15 +4,15 @@
 
 plugins {
     id 'buildlogic.java-common-conventions'
-    id 'org.springframework.boot' version '4.0.5'
+    id 'org.springframework.boot' version '3.5.11'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
 dependencies {
     implementation("io.javaoperatorsdk:operator-framework-spring-boot-starter:6.4.1")
-    compileOnly("org.projectlombok:lombok:1.18.42")
-    annotationProcessor("org.projectlombok:lombok:1.18.42")
-    implementation("com.samskivert:jmustache:1.16")
+    compileOnly('org.projectlombok:lombok')
+    annotationProcessor('org.projectlombok:lombok')
+    implementation('com.samskivert:jmustache')
     implementation("com.bloxbean.cardano:genesis-config")
 
     // Fabric8 annotation processor that generates CRDs from CustomResource classes
@@ -31,3 +31,9 @@ tasks.register('generateCrd', Copy) {
 tasks.named('jar') {
     enabled = false
 }
+
+// tasks.named('updateDaemonJvm') {
+//     languageVersion = JavaLanguageVersion.of(21)
+//     toolchainDownloadUrls.empty()
+//     toolchainPlatforms = []
+// }
