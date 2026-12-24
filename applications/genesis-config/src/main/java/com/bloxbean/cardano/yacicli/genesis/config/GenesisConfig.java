@@ -15,12 +15,13 @@ import java.util.*;
 public class GenesisConfig {
     private String networkId = "Testnet";
     private long protocolMagic = 42;
-    private int maxKESEvolutions = 60;
+    private int maxKESEvolutions = 62;
     private double stabilityWindowFactor = 0.5; //This is used to automatically derive the security parameter from epoch length
     private int securityParam = 0;
-    private long slotsPerKESPeriod = 129600;
+    private long slotsPerKESPeriod = 10000000;
     private int updateQuorum = 1;
     private boolean peerSharing = true;
+    private boolean traceChainSyncClient = false;
 
     private String genesisUtxoSupply = "30000000000000000"; //In byron genesis
     private int nGenesisKeys = 3; //For new priv network
@@ -42,7 +43,7 @@ public class GenesisConfig {
     private BigInteger minUTxOValue = BigInteger.valueOf(1000000);
     private int nOpt = 100;
     private BigInteger poolDeposit = BigInteger.valueOf(500000000);
-    private int protocolMajorVer = 8;
+    private int protocolMajorVer = 11;
     private int protocolMinorVer = 0;
     private float monetaryExpansionRate = 0.003f;
     private float treasuryGrowthRate = 0.20f;
@@ -105,10 +106,10 @@ public class GenesisConfig {
     private String prStepsNumerator = "721";
     private String prStepsDenominator ="10000000";
     private long lovelacePerUTxOWord = 34482;
-    private long maxBlockExUnitsMem = 62000000;
+    private long maxBlockExUnitsMem = 72000000;
     private long maxBlockExUnitsSteps = 20000000000L;
     private int maxCollateralInputs = 3;
-    private long maxTxExUnitsMem = 14000000;
+    private long maxTxExUnitsMem = 16500000;
     private long maxTxExUnitsSteps = 10000000000L;
     private int maxValueSize = 5000;
 
@@ -145,8 +146,8 @@ public class GenesisConfig {
     private String constitutionScript = "186e32faa80a26810392fda6d559c7ed4721a65ce1c9d4ef3e1c87b4";
 
     private List<CCMember> ccMembers = new ArrayList<>();
-    private int ccThresholdNumerator = 2;
-    private int ccThresholdDenominator = 3;
+    private int ccThresholdNumerator = 0;
+    private int ccThresholdDenominator = 1;
 
     private boolean disableFaucet = false;
     private boolean disableShelleyInitialFunds = false;
@@ -251,6 +252,11 @@ public class GenesisConfig {
     private int conwayHardForkAtEpoch = 0;
     private boolean shiftStartTimeBehind = false;
 
+    private long maxRefScriptSizePerBlock = 1048576;
+    private long maxRefScriptSizePerTx = 204800;
+    private long refScriptCostStride = 25600;
+    private double refScriptCostMultiplier = 1.2;
+
     @PostConstruct
     public void postInit() {
         if (faucets.size() == 0 && !disableFaucet) {
@@ -349,6 +355,7 @@ public class GenesisConfig {
         map.put("slotsPerKESPeriod", slotsPerKESPeriod);
         map.put("updateQuorum", updateQuorum);
         map.put("peerSharing", peerSharing);
+        map.put("traceChainSyncClient", traceChainSyncClient);
         map.put("genesisUtxoSupply", genesisUtxoSupply);
         map.put("nGenesisKeys", nGenesisKeys);
         map.put("nGenesisUtxoKeys", nGenesisUtxoKeys);
@@ -437,6 +444,11 @@ public class GenesisConfig {
         map.put("conwayHardForkAtEpoch", conwayHardForkAtEpoch);
         map.put("shiftStartTimeBehind", shiftStartTimeBehind);
 
+        map.put("maxRefScriptSizePerBlock", maxRefScriptSizePerBlock);
+        map.put("maxRefScriptSizePerTx", maxRefScriptSizePerTx);
+        map.put("refScriptCostStride", refScriptCostStride);
+        map.put("refScriptCostMultiplier", refScriptCostMultiplier);
+
         return map;
     }
 
@@ -450,6 +462,7 @@ public class GenesisConfig {
         genesisConfig.setSlotsPerKESPeriod(slotsPerKESPeriod);
         genesisConfig.setUpdateQuorum(updateQuorum);
         genesisConfig.setPeerSharing(peerSharing);
+        genesisConfig.setTraceChainSyncClient(traceChainSyncClient);
         genesisConfig.setGenesisUtxoSupply(genesisUtxoSupply);
         genesisConfig.setNGenesisKeys(nGenesisKeys);
         genesisConfig.setNGenesisUtxoKeys(nGenesisUtxoKeys);
@@ -529,6 +542,11 @@ public class GenesisConfig {
         genesisConfig.setConwayHardForkAtEpoch(conwayHardForkAtEpoch);
         genesisConfig.setShiftStartTimeBehind(shiftStartTimeBehind);
 
+        genesisConfig.setMaxRefScriptSizePerBlock(maxRefScriptSizePerBlock);
+        genesisConfig.setMaxRefScriptSizePerTx(maxRefScriptSizePerTx);
+        genesisConfig.setRefScriptCostStride(refScriptCostStride);
+        genesisConfig.setRefScriptCostMultiplier(refScriptCostMultiplier);
+
         return genesisConfig;
     }
 
@@ -539,7 +557,7 @@ public class GenesisConfig {
             if (updatedValues.get("maxKESEvolutions") != null && !updatedValues.get("maxKESEvolutions").isEmpty())
                 maxKESEvolutions = Integer.parseInt(updatedValues.get("maxKESEvolutions"));
             if (updatedValues.get("stabilityWindowFactor") != null && !updatedValues.get("stabilityWindowFactor").isEmpty())
-                stabilityWindowFactor = Integer.parseInt(updatedValues.get("stabilityWindowFactor"));
+                stabilityWindowFactor = Double.parseDouble(updatedValues.get("stabilityWindowFactor"));
             if (updatedValues.get("securityParam") != null && !updatedValues.get("securityParam").isEmpty())
                 securityParam = Integer.parseInt(updatedValues.get("securityParam"));
             if (updatedValues.get("slotsPerKESPeriod") != null && !updatedValues.get("slotsPerKESPeriod").isEmpty())
@@ -548,6 +566,8 @@ public class GenesisConfig {
                 updateQuorum = Integer.parseInt(updatedValues.get("updateQuorum"));
             if (updatedValues.get("peerSharing") != null && !updatedValues.get("peerSharing").isEmpty())
                 peerSharing = Boolean.parseBoolean(updatedValues.get("peerSharing"));
+            if (updatedValues.get("traceChainSyncClient") != null && !updatedValues.get("traceChainSyncClient").isEmpty())
+                traceChainSyncClient = Boolean.parseBoolean(updatedValues.get("traceChainSyncClient"));
             if (updatedValues.get("genesisUtxoSupply") != null && !updatedValues.get("genesisUtxoSupply").isEmpty())
                 genesisUtxoSupply = updatedValues.get("genesisUtxoSupply");
             if (updatedValues.get("nGenesisKeys") != null && !updatedValues.get("nGenesisKeys").isEmpty())
@@ -639,6 +659,14 @@ public class GenesisConfig {
                 shiftStartTimeBehind = Boolean.parseBoolean(updatedValues.get("shiftStartTimeBehind"));
             if (updatedValues.get("conwayHardForkAtEpoch") != null && !updatedValues.get("conwayHardForkAtEpoch").isEmpty())
                 conwayHardForkAtEpoch = Integer.parseInt(updatedValues.get("conwayHardForkAtEpoch"));
+            if (updatedValues.get("maxRefScriptSizePerBlock") != null && !updatedValues.get("maxRefScriptSizePerBlock").isEmpty())
+                maxRefScriptSizePerBlock = Long.parseLong(updatedValues.get("maxRefScriptSizePerBlock"));
+            if (updatedValues.get("maxRefScriptSizePerTx") != null && !updatedValues.get("maxRefScriptSizePerTx").isEmpty())
+                maxRefScriptSizePerTx = Long.parseLong(updatedValues.get("maxRefScriptSizePerTx"));
+            if (updatedValues.get("refScriptCostStride") != null && !updatedValues.get("refScriptCostStride").isEmpty())
+                refScriptCostStride = Long.parseLong(updatedValues.get("refScriptCostStride"));
+            if (updatedValues.get("refScriptCostMultiplier") != null && !updatedValues.get("refScriptCostMultiplier").isEmpty())
+                refScriptCostMultiplier = Double.parseDouble(updatedValues.get("refScriptCostMultiplier"));
         }
     }
 

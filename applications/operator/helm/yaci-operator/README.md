@@ -78,7 +78,7 @@ kind: CardanoNode
 metadata:
   name: cardano-node-sample
 spec:
-  image: blinklabs/cardano-node:10.5.1
+  image: blinklabs/cardano-node:11.0.1
   replicas: 1
   network: mainnet
 ```
@@ -92,7 +92,7 @@ metadata:
   name: cardano-node-devnet
 spec:
   network: devnet
-  image: blinklabs/cardano-node:10.5.1
+  image: blinklabs/cardano-node:11.0.1
   replicas: 1
   yaciStoreEnabled: true
 ```
@@ -106,7 +106,7 @@ metadata:
   name: full-devnet
 spec:
   network: devnet
-  image: blinklabs/cardano-node:10.5.1
+  image: blinklabs/cardano-node:11.0.1
   replicas: 1
   storage: 20Gi
 

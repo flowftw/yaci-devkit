@@ -69,7 +69,7 @@ class NodeStatefulSetTest {
         StatefulSet statefulSet = nodeStatefulSet.desired(cardanoNode, null);
         var container = statefulSet.getSpec().getTemplate().getSpec().getContainers().get(0);
 
-        assertEquals("blinklabs/cardano-node:10.5.1", container.getImage());
+        assertEquals("blinklabs/cardano-node:11.0.1", container.getImage());
         assertEquals("cardano-node", container.getCommand().get(0));
         assertTrue(container.getArgs().contains("--config"));
         assertTrue(container.getArgs().contains("/etc/cardano/devnet/configuration.json"));

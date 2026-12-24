@@ -57,7 +57,8 @@ public class DevnetConfigMap extends CRUDKubernetesDependentResource<ConfigMap, 
                         "byron-genesis.json", byronGenesis,
                         "shelley-genesis.json", shelleyGenesis,
                         "alonzo-genesis.json", render("alonzo-genesis.json", values),
-                        "conway-genesis.json", render("conway-genesis.json", values)
+                        "conway-genesis.json", render("conway-genesis.json", values),
+                        "dijkstra-genesis.json", render("dijkstra-genesis.json", values)
                 ))
                 .build();
     }

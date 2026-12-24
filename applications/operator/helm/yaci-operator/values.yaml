@@ -142,6 +142,6 @@ volumeMounts: []
 # --------------------------------------------------------------------------- #
 # Default Cardano Node image (used as fallback in the operator code)
 # --------------------------------------------------------------------------- #
-defaultNodeImage: blinklabs/cardano-node:10.5.1
+defaultNodeImage: blinklabs/cardano-node:11.0.1
 defaultYaciStoreImage: bloxbean/yaci-store:2.0.0
 defaultYaciStoreUiImage: bloxbean/yaci-viewer:0.10.6

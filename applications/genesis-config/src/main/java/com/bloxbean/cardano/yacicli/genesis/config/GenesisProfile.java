@@ -1,7 +1,5 @@
 package com.bloxbean.cardano.yacicli.genesis.config;
 
-import com.bloxbean.cardano.yacicli.genesis.config.GenesisConfig;
-
 import java.math.BigInteger;
 
 public enum GenesisProfile {

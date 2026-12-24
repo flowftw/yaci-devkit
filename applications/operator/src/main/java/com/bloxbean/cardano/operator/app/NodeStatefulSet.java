@@ -21,7 +21,7 @@ import java.util.Map;
 @KubernetesDependent
 public class NodeStatefulSet extends CRUDKubernetesDependentResource<StatefulSet, CardanoNode> {
 
-    private static final String DEFAULT_IMAGE = "blinklabs/cardano-node:10.5.1";
+    private static final String DEFAULT_IMAGE = "blinklabs/cardano-node:11.0.1";
     private static final String DEFAULT_NETWORK = "mainnet";
     private static final int DEFAULT_REPLICAS = 1;
     private static final String DEFAULT_STORAGE = "10Gi";
